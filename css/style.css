@@ -1,0 +1,394 @@
+/* ==========================================================
+   Snowman Kiosk - layout, scene and animations
+   ========================================================== */
+
+:root {
+    --sky-top: #071328;
+    --sky-mid: #13305a;
+    --sky-bottom: #2c5a8c;
+    --snow-white: #f4f8ff;
+    --hill-far: #cfe0f2;
+    --hill-near: #eef5fd;
+    --christmas-red: #d62f3a;
+    --gold: #ffd54a;
+
+    /* Wave timing is shared by the arm, hand and head so they move together */
+    --wave-duration: 1.6s;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sky-top);
+    font-family: Georgia, "Times New Roman", serif;
+    /* Kiosk: no text selection, no tap highlight, no pull-to-refresh */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior: none;
+}
+
+body.hide-cursor,
+body.hide-cursor * {
+    cursor: none !important;
+}
+
+.stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+}
+
+/* ---------- Sky ---------- */
+
+.stars {
+    position: absolute;
+    inset: 0 0 35% 0;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff;
+    animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: .25; transform: scale(.8); }
+    50%      { opacity: 1;   transform: scale(1.2); }
+}
+
+.moon {
+    position: absolute;
+    top: 7dvh;
+    right: 8vw;
+    width: 13vmin;
+    height: 13vmin;
+    border-radius: 50%;
+    z-index: 1;
+    background: radial-gradient(circle at 35% 35%, #fffdf0 0%, #f6efc8 60%, #e4d9a6 100%);
+    box-shadow: 0 0 6vmin 1vmin rgba(255, 250, 210, .35);
+}
+
+/* ---------- Snow canvases ---------- */
+
+.snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.snow-back  { z-index: 2; }
+.snow-front { z-index: 6; }
+
+/* ---------- Greeting ---------- */
+
+.greeting {
+    position: absolute;
+    top: 4dvh;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    text-align: center;
+    color: var(--snow-white);
+    font-weight: normal;
+    line-height: 1.05;
+    pointer-events: none;
+}
+
+.greeting-main {
+    display: block;
+    font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive;
+    font-size: clamp(2rem, min(8.5vw, 9dvh), 8rem);
+    text-shadow: 0 0 .25em rgba(255, 213, 74, .65), 0 .06em 0 var(--christmas-red);
+    animation: glow 3s ease-in-out infinite;
+}
+
+.greeting-sub {
+    display: block;
+    margin-top: .4em;
+    font-size: clamp(1rem, min(3.4vw, 3.6dvh), 3rem);
+    letter-spacing: .12em;
+    color: var(--gold);
+    text-shadow: 0 0 .4em rgba(0, 0, 0, .5);
+}
+
+@keyframes glow {
+    0%, 100% { text-shadow: 0 0 .2em rgba(255, 213, 74, .45), 0 .06em 0 var(--christmas-red); }
+    50%      { text-shadow: 0 0 .5em rgba(255, 213, 74, .9),  0 .06em 0 var(--christmas-red); }
+}
+
+/* ---------- Ground ---------- */
+
+.hills {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 34dvh;
+    z-index: 3;
+}
+
+.hill-far  { fill: var(--hill-far); }
+.hill-near { fill: var(--hill-near); }
+
+/* ---------- Trees ---------- */
+
+.trees {
+    position: absolute;
+    bottom: 10dvh;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    gap: 1vw;
+}
+
+.trees-left  { left: 3vw; }
+.trees-right { right: 3vw; }
+
+.tree {
+    display: block;
+    overflow: visible;
+}
+
+.tree-big   { height: 36dvh; width: calc(36dvh * 100 / 160); }
+.tree-small { height: 25dvh; width: calc(25dvh * 100 / 160); }
+
+.tree-light {
+    animation: twinkle 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.tree-light:nth-of-type(2) { animation-delay: .35s; }
+.tree-light:nth-of-type(3) { animation-delay: .7s; }
+.tree-light:nth-of-type(4) { animation-delay: 1.05s; }
+
+/* ---------- Snowman ---------- */
+
+.snowman-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 5dvh;
+    z-index: 5;
+    /* Height is limited by both screen height and width so it fits portrait and landscape */
+    height: min(68dvh, 130vw);
+    aspect-ratio: 400 / 600;
+    transform: translateX(-50%);
+}
+
+.snowman {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.snowman-shadow {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -1.5%;
+    height: 6%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(40, 70, 110, .45) 0%, rgba(40, 70, 110, 0) 70%);
+    animation: shadow-pulse 3s ease-in-out infinite;
+}
+
+/* SVG parts rotate around points given in the 400x600 viewBox units */
+.snowman-body {
+    transform-origin: 200px 582px;
+    animation: bob 3s ease-in-out infinite;
+}
+
+.arm-right {
+    transform-origin: 265px 300px;
+    animation: wave-arm var(--wave-duration) ease-in-out infinite;
+}
+
+.mitten {
+    transform-origin: 358px 198px;
+    animation: wave-hand calc(var(--wave-duration) / 2) ease-in-out infinite;
+}
+
+.arm-left {
+    transform-origin: 135px 305px;
+    animation: sway-arm 3s ease-in-out infinite;
+}
+
+.head {
+    transform-origin: 200px 250px;
+    animation: tilt-head calc(var(--wave-duration) * 2) ease-in-out infinite;
+}
+
+.hat {
+    transform-origin: 200px 140px;
+    animation: tip-hat 6s ease-in-out infinite;
+}
+
+.eyes {
+    transform-origin: 200px 178px;
+    animation: blink 4.5s infinite;
+}
+
+.scarf-tail {
+    transform-origin: 236px 260px;
+    animation: flutter 1.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50%      { transform: translateY(-6px) scale(.99, 1.012); }
+}
+
+@keyframes shadow-pulse {
+    0%, 100% { transform: scaleX(1);   opacity: 1; }
+    50%      { transform: scaleX(.94); opacity: .8; }
+}
+
+@keyframes wave-arm {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-16deg); }
+    50%      { transform: rotate(8deg); }
+    75%      { transform: rotate(-16deg); }
+}
+
+@keyframes wave-hand {
+    0%, 100% { transform: rotate(-10deg); }
+    50%      { transform: rotate(14deg); }
+}
+
+@keyframes sway-arm {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(5deg); }
+}
+
+@keyframes tilt-head {
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(4deg); }
+}
+
+@keyframes tip-hat {
+    0%, 80%, 100% { transform: translateY(0) rotate(0deg); }
+    86%           { transform: translateY(-14px) rotate(-8deg); }
+    92%           { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    94%           { transform: scaleY(.1); }
+    96%           { transform: scaleY(1); }
+}
+
+@keyframes flutter {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    50%      { transform: rotate(-6deg) skewX(4deg); }
+}
+
+/* ---------- Controls ---------- */
+
+.sound-toggle {
+    position: absolute;
+    right: 2vmin;
+    bottom: 2vmin;
+    z-index: 8;
+    width: max(48px, 7vmin);
+    height: max(48px, 7vmin);
+    border: 2px solid rgba(255, 255, 255, .5);
+    border-radius: 50%;
+    background: rgba(7, 19, 40, .45);
+    color: var(--snow-white);
+    font-size: max(22px, 3.2vmin);
+    cursor: pointer;
+    opacity: .55;
+    transition: opacity .3s;
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible {
+    opacity: 1;
+}
+
+.start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 12, 28, .55);
+    cursor: pointer;
+}
+
+.start-overlay[hidden] {
+    display: none;
+}
+
+.start-card {
+    padding: 4vmin 6vmin;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-radius: 3vmin;
+    background: rgba(19, 48, 90, .8);
+    color: var(--snow-white);
+    text-align: center;
+    font-size: clamp(1.1rem, 3.5vmin, 2.4rem);
+    animation: pulse 1.8s ease-in-out infinite;
+}
+
+.start-emoji {
+    font-size: 2.6em;
+    line-height: 1.2;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+}
+
+/* ---------- Responsive tweaks ---------- */
+
+/* Portrait screens (vertical kiosk / tablets / phones) */
+@media (orientation: portrait) {
+    .greeting {
+        top: 6dvh;
+    }
+
+    .moon {
+        top: 26dvh;
+        width: 11vmin;
+        height: 11vmin;
+    }
+
+    .trees {
+        bottom: 14dvh;
+    }
+
+    .tree-big   { height: 22dvh; width: calc(22dvh * 100 / 160); }
+    .tree-small { height: 15dvh; width: calc(15dvh * 100 / 160); }
+
+    .snowman-wrap {
+        height: min(60dvh, 130vw);
+        bottom: 6dvh;
+    }
+}
+
+/* Very wide, short screens (e.g. ultra-wide signage) */
+@media (min-aspect-ratio: 21/9) {
+    .snowman-wrap {
+        height: 62dvh;
+    }
+}

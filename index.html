@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Merry Christmas</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="stage" id="stage">
+        <!-- Sky details -->
+        <div class="stars" id="stars"></div>
+        <div class="moon"></div>
+
+        <!-- Snow behind the snowman -->
+        <canvas class="snow snow-back" id="snowBack"></canvas>
+
+        <h1 class="greeting">
+            <span class="greeting-main">Merry Christmas</span>
+            <span class="greeting-sub">&amp; a Happy New Year</span>
+        </h1>
+
+        <!-- Snowy hills and trees -->
+        <svg class="hills" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+            <path class="hill-far" d="M0 220 C 250 130, 450 160, 700 200 S 1200 120, 1600 190 L 1600 400 L 0 400 Z"/>
+            <path class="hill-near" d="M0 300 C 300 230, 600 260, 800 270 S 1300 230, 1600 280 L 1600 400 L 0 400 Z"/>
+        </svg>
+
+        <div class="trees trees-left" aria-hidden="true">
+            <svg class="tree tree-big" viewBox="0 0 100 160"><use href="#treeShape"/></svg>
+            <svg class="tree tree-small" viewBox="0 0 100 160"><use href="#treeShape"/></svg>
+        </div>
+        <div class="trees trees-right" aria-hidden="true">
+            <svg class="tree tree-small" viewBox="0 0 100 160"><use href="#treeShape"/></svg>
+            <svg class="tree tree-big" viewBox="0 0 100 160"><use href="#treeShape"/></svg>
+        </div>
+
+        <!-- The snowman -->
+        <div class="snowman-wrap">
+            <div class="snowman-shadow"></div>
+            <svg class="snowman" viewBox="0 0 400 600" role="img" aria-label="A waving snowman">
+                <defs>
+                    <radialGradient id="snowBall" cx="38%" cy="32%" r="75%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="70%" stop-color="#e8f1fb"/>
+                        <stop offset="100%" stop-color="#b9cde3"/>
+                    </radialGradient>
+                    <linearGradient id="carrot" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#ff9a3c"/>
+                        <stop offset="100%" stop-color="#e2620b"/>
+                    </linearGradient>
+                    <!-- Reused tree shape (referenced from the tree SVGs above) -->
+                    <g id="treeShape">
+                        <rect x="44" y="132" width="12" height="24" fill="#4a2c1a"/>
+                        <polygon points="50,4 86,62 14,62" fill="#1d5a3c"/>
+                        <polygon points="50,34 94,100 6,100" fill="#174d33"/>
+                        <polygon points="50,66 100,138 0,138" fill="#123f2a"/>
+                        <path d="M50 4 L62 24 Q50 30 38 24 Z" fill="#f4f8ff"/>
+                        <path d="M30 70 Q50 78 70 70 L76 80 Q50 88 24 80 Z" fill="#f4f8ff" opacity=".9"/>
+                        <path d="M18 110 Q50 120 82 110 L88 120 Q50 130 12 120 Z" fill="#f4f8ff" opacity=".9"/>
+                        <circle class="tree-light" cx="40" cy="52" r="3.5" fill="#ffd54a"/>
+                        <circle class="tree-light" cx="62" cy="88" r="3.5" fill="#ff5a5a"/>
+                        <circle class="tree-light" cx="34" cy="122" r="3.5" fill="#6fd3ff"/>
+                        <circle class="tree-light" cx="68" cy="126" r="3.5" fill="#ffd54a"/>
+                    </g>
+                </defs>
+
+                <g class="snowman-body">
+                    <!-- Left arm (gentle sway) -->
+                    <g class="arm arm-left">
+                        <path d="M135 305 L42 250" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <path d="M70 266 L52 232 M58 259 L28 254" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <circle cx="40" cy="248" r="15" fill="#d62f3a"/>
+                        <circle cx="34" cy="240" r="6" fill="#d62f3a"/>
+                    </g>
+
+                    <!-- Right arm (waving) -->
+                    <g class="arm arm-right">
+                        <path d="M265 300 L355 190" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <path d="M325 226 L345 238 M336 212 L328 190" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/>
+                        <g class="mitten">
+                            <ellipse cx="360" cy="180" rx="16" ry="20" fill="#d62f3a"/>
+                            <ellipse cx="343" cy="182" rx="6" ry="9" fill="#d62f3a" transform="rotate(-25 343 182)"/>
+                            <rect x="347" y="194" width="26" height="9" rx="4" fill="#f4f8ff"/>
+                        </g>
+                    </g>
+
+                    <!-- Bottom and middle snowballs -->
+                    <circle cx="200" cy="470" r="112" fill="url(#snowBall)"/>
+                    <circle cx="200" cy="318" r="82" fill="url(#snowBall)"/>
+
+                    <!-- Buttons -->
+                    <circle cx="200" cy="290" r="8" fill="#2b2b33"/>
+                    <circle cx="200" cy="322" r="8" fill="#2b2b33"/>
+                    <circle cx="200" cy="354" r="8" fill="#2b2b33"/>
+                    <circle cx="200" cy="430" r="9" fill="#2b2b33"/>
+                    <circle cx="200" cy="468" r="9" fill="#2b2b33"/>
+
+                    <!-- Head group (tilts while waving) -->
+                    <g class="head">
+                        <circle cx="200" cy="190" r="60" fill="url(#snowBall)"/>
+
+                        <!-- Cheeks -->
+                        <circle cx="166" cy="206" r="10" fill="#ff8fa0" opacity=".45"/>
+                        <circle cx="234" cy="206" r="10" fill="#ff8fa0" opacity=".45"/>
+
+                        <!-- Eyes (blink) -->
+                        <g class="eyes">
+                            <circle cx="180" cy="178" r="7.5" fill="#1f1f26"/>
+                            <circle cx="220" cy="178" r="7.5" fill="#1f1f26"/>
+                            <circle cx="182.5" cy="175.5" r="2.4" fill="#ffffff"/>
+                            <circle cx="222.5" cy="175.5" r="2.4" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Carrot nose -->
+                        <path d="M200 192 L248 202 L200 204 Z" fill="url(#carrot)"/>
+
+                        <!-- Coal smile -->
+                        <circle cx="172" cy="214" r="3.6" fill="#2b2b33"/>
+                        <circle cx="182" cy="222" r="3.6" fill="#2b2b33"/>
+                        <circle cx="194" cy="226" r="3.6" fill="#2b2b33"/>
+                        <circle cx="206" cy="226" r="3.6" fill="#2b2b33"/>
+                        <circle cx="218" cy="222" r="3.6" fill="#2b2b33"/>
+                        <circle cx="228" cy="214" r="3.6" fill="#2b2b33"/>
+
+                        <!-- Top hat -->
+                        <g class="hat">
+                            <ellipse cx="200" cy="140" rx="68" ry="12" fill="#1c1c24"/>
+                            <rect x="158" y="62" width="84" height="80" rx="6" fill="#23232d"/>
+                            <rect x="158" y="118" width="84" height="16" fill="#c4202d"/>
+                            <circle cx="226" cy="126" r="6" fill="#e3303c"/>
+                            <circle cx="234" cy="122" r="5" fill="#e3303c"/>
+                            <path d="M214 120 q-8 -12 -18 -4 q8 2 10 12 z" fill="#2f8a4f"/>
+                            <path d="M216 118 q4 -14 16 -12 q-6 6 -8 16 z" fill="#2f8a4f"/>
+                        </g>
+                    </g>
+
+                    <!-- Scarf -->
+                    <g class="scarf">
+                        <path d="M140 238 Q200 268 260 238 L262 258 Q200 290 138 258 Z" fill="#d62f3a"/>
+                        <path d="M160 248 L166 268 M190 256 L192 278 M220 256 L218 278 M248 246 L242 266" stroke="#f4f8ff" stroke-width="6" opacity=".85"/>
+                        <g class="scarf-tail">
+                            <path d="M222 258 L250 262 L258 346 L232 350 Z" fill="#c4202d"/>
+                            <path d="M228 288 L254 288 M230 318 L256 316" stroke="#f4f8ff" stroke-width="6" opacity=".85"/>
+                            <path d="M232 350 L234 362 M240 349 L242 362 M248 348 L250 360 M256 347 L258 358" stroke="#c4202d" stroke-width="3.5" stroke-linecap="round"/>
+                        </g>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Snow in front of the snowman -->
+        <canvas class="snow snow-front" id="snowFront"></canvas>
+
+        <!-- Sound toggle -->
+        <button class="sound-toggle" id="soundToggle" type="button" aria-label="Toggle sound">
+            <span class="sound-icon" id="soundIcon">&#128264;</span>
+        </button>
+
+        <!-- Shown only when the browser blocks autoplay -->
+        <div class="start-overlay" id="startOverlay" hidden>
+            <div class="start-card">
+                <div class="start-emoji">&#9731;</div>
+                <p>Tap anywhere to start the Christmas magic</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/snow.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

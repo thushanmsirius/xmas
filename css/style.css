@@ -215,18 +215,21 @@ body.hide-cursor * {
     animation: bob 3s ease-in-out infinite;
 }
 
+/* Shoulder points match the translate() values on the arms in index.html */
 .arm-right {
-    transform-origin: 265px 300px;
+    transform-origin: 262px 300px;
     animation: wave-arm var(--wave-duration) ease-in-out infinite;
 }
 
+/* The mitten lives in the arm's own rotated space, so pivot on its own box: the cuff side */
 .mitten {
-    transform-origin: 358px 198px;
+    transform-box: fill-box;
+    transform-origin: 10% 50%;
     animation: wave-hand calc(var(--wave-duration) / 2) ease-in-out infinite;
 }
 
 .arm-left {
-    transform-origin: 135px 305px;
+    transform-origin: 138px 305px;
     animation: sway-arm 3s ease-in-out infinite;
 }
 

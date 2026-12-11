@@ -68,22 +68,42 @@
                 </defs>
 
                 <g class="snowman-body">
-                    <!-- Left arm (gentle sway) -->
+                    <!--
+                        Arm parts are drawn once, pointing straight out along +x from the
+                        shoulder at (0,0), so the mitten cuff always sits on the stick tip.
+                        Each arm is then placed with translate + rotate (left arm is mirrored).
+                    -->
+                    <defs>
+                        <g id="stickArm">
+                            <path d="M0 0 Q50 -6 100 0" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round" fill="none"/>
+                            <path d="M62 -3 L80 -21" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M36 -2 L47 11" stroke="#5b3a1e" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                        </g>
+                        <g id="mittenShape">
+                            <ellipse cx="110" cy="-15" rx="6.5" ry="10" fill="#c4202d" transform="rotate(-35 110 -15)"/>
+                            <ellipse cx="120" cy="0" rx="20" ry="16" fill="#d62f3a"/>
+                            <ellipse cx="124" cy="-6" rx="8" ry="4" fill="#ffffff" opacity=".25"/>
+                            <rect x="95" y="-14" width="12" height="28" rx="5" fill="#f4f8ff"/>
+                        </g>
+                    </defs>
+
+                    <!-- Left arm (gentle sway): mirrored copy of the right arm -->
                     <g class="arm arm-left">
-                        <path d="M135 305 L42 250" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round" fill="none"/>
-                        <path d="M70 266 L52 232 M58 259 L28 254" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/>
-                        <circle cx="40" cy="248" r="15" fill="#d62f3a"/>
-                        <circle cx="34" cy="240" r="6" fill="#d62f3a"/>
+                        <g transform="translate(400 0) scale(-1 1)">
+                            <g transform="translate(262 305) rotate(-22)">
+                                <use href="#stickArm"/>
+                                <use href="#mittenShape"/>
+                            </g>
+                        </g>
                     </g>
 
                     <!-- Right arm (waving) -->
                     <g class="arm arm-right">
-                        <path d="M265 300 L355 190" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round" fill="none"/>
-                        <path d="M325 226 L345 238 M336 212 L328 190" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/>
-                        <g class="mitten">
-                            <ellipse cx="360" cy="180" rx="16" ry="20" fill="#d62f3a"/>
-                            <ellipse cx="343" cy="182" rx="6" ry="9" fill="#d62f3a" transform="rotate(-25 343 182)"/>
-                            <rect x="347" y="194" width="26" height="9" rx="4" fill="#f4f8ff"/>
+                        <g transform="translate(262 300) rotate(-50)">
+                            <use href="#stickArm"/>
+                            <g class="mitten">
+                                <use href="#mittenShape"/>
+                            </g>
                         </g>
                     </g>
 

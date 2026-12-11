@@ -6,6 +6,14 @@ const STAR_COUNT = 90;
 const CURSOR_HIDE_DELAY_MS = 3000;
 const AUTOPLAY_CHECK_DELAY_MS = 600;
 const MUTE_STORAGE_KEY = 'snowmanKioskMuted';
+const PLAY_MODE_STORAGE_KEY = 'snowmanKioskPlayMode';
+const PLAYLIST_AUTO_CLOSE_MS = 12000;
+const NOW_PLAYING_SHOW_MS = 5000;
+
+const PLAY_MODE_LABELS = {
+    all: '🔁 Play all',      // repeat arrows
+    one: '🔂 Repeat song'    // repeat-one arrows
+};
 
 const SOUND_ON_ICON = '🔊';   // speaker with sound waves
 const SOUND_OFF_ICON = '🔇';  // muted speaker
@@ -17,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
     createStars(document.getElementById('stars'));
     startSnow(document.getElementById('snowBack'), document.getElementById('snowFront'));
 
+    setupPlaylist();
     setupSound();
     setupKioskBehaviour();
 });
@@ -94,6 +103,153 @@ function updateSoundIcon(muted) {
     document.getElementById('soundIcon').textContent = muted ? SOUND_OFF_ICON : SOUND_ON_ICON;
 }
 
+/* ---------- Song list ---------- */
+
+let playlistCloseTimer = null;
+let nowPlayingTimer = null;
+
+function setupPlaylist() {
+    const playlist = document.getElementById('playlist');
+    const toggleButton = document.getElementById('playlistToggle');
+    const modeButton = document.getElementById('playModeToggle');
+
+    buildSongList(document.getElementById('playlistSongs'));
+
+    const savedPlayMode = localStorage.getItem(PLAY_MODE_STORAGE_KEY) || 'all';
+    music.setPlayMode(savedPlayMode);
+    updatePlayModeLabel();
+
+    music.onSongChange = function (index) {
+        highlightPlayingSong(index);
+        showNowPlaying(music.getSongTitles()[index]);
+    };
+
+    toggleButton.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (playlist.hidden) {
+            openPlaylist();
+        } else {
+            closePlaylist();
+        }
+    });
+
+    modeButton.addEventListener('click', function (event) {
+        event.stopPropagation();
+        const nextMode = music.playMode === 'all' ? 'one' : 'all';
+        music.setPlayMode(nextMode);
+        localStorage.setItem(PLAY_MODE_STORAGE_KEY, nextMode);
+        updatePlayModeLabel();
+        restartPlaylistCloseTimer();
+    });
+
+    // Taps inside the list should not close it
+    playlist.addEventListener('pointerdown', function (event) {
+        event.stopPropagation();
+        restartPlaylistCloseTimer();
+    });
+
+    // The buttons handle their own taps (otherwise the music button would close and reopen the list)
+    document.querySelector('.controls').addEventListener('pointerdown', function (event) {
+        event.stopPropagation();
+    });
+
+    // A tap anywhere else closes it
+    document.addEventListener('pointerdown', function () {
+        if (!playlist.hidden) {
+            closePlaylist();
+        }
+    });
+}
+
+function buildSongList(listElement) {
+    const titles = music.getSongTitles();
+
+    for (let index = 0; index < titles.length; index++) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        const marker = document.createElement('span');
+        const title = document.createElement('span');
+
+        button.type = 'button';
+        button.className = 'playlist-song';
+        button.dataset.songIndex = String(index);
+
+        marker.className = 'playlist-song-marker';
+        marker.textContent = String(index + 1);
+
+        title.textContent = titles[index];
+
+        button.appendChild(marker);
+        button.appendChild(title);
+        button.addEventListener('click', onSongPicked);
+
+        item.appendChild(button);
+        listElement.appendChild(item);
+    }
+}
+
+function onSongPicked(event) {
+    event.stopPropagation();
+    const index = parseInt(event.currentTarget.dataset.songIndex, 10);
+
+    // Picking a song means the visitor wants to hear it
+    if (music.muted) {
+        toggleMute();
+    }
+
+    document.getElementById('startOverlay').hidden = true;
+    music.playSong(index);
+    music.start();
+    closePlaylist();
+}
+
+function highlightPlayingSong(playingIndex) {
+    const buttons = document.querySelectorAll('.playlist-song');
+
+    buttons.forEach(function (button) {
+        const index = parseInt(button.dataset.songIndex, 10);
+        const isPlaying = index === playingIndex;
+        const marker = button.querySelector('.playlist-song-marker');
+
+        button.classList.toggle('is-playing', isPlaying);
+        marker.textContent = isPlaying ? '♪' : String(index + 1);
+    });
+}
+
+function updatePlayModeLabel() {
+    document.getElementById('playModeToggle').textContent = PLAY_MODE_LABELS[music.playMode];
+}
+
+function openPlaylist() {
+    document.getElementById('playlist').hidden = false;
+    document.getElementById('playlistToggle').classList.add('is-active');
+    restartPlaylistCloseTimer();
+}
+
+function closePlaylist() {
+    document.getElementById('playlist').hidden = true;
+    document.getElementById('playlistToggle').classList.remove('is-active');
+    clearTimeout(playlistCloseTimer);
+}
+
+// Kiosk: never leave the list open if the visitor walks away
+function restartPlaylistCloseTimer() {
+    clearTimeout(playlistCloseTimer);
+    playlistCloseTimer = setTimeout(closePlaylist, PLAYLIST_AUTO_CLOSE_MS);
+}
+
+function showNowPlaying(title) {
+    const label = document.getElementById('nowPlaying');
+
+    label.textContent = '♫  ' + title;
+    label.classList.add('is-visible');
+
+    clearTimeout(nowPlayingTimer);
+    nowPlayingTimer = setTimeout(function () {
+        label.classList.remove('is-visible');
+    }, NOW_PLAYING_SHOW_MS);
+}
+
 /* ---------- Kiosk behaviour ---------- */
 
 function setupKioskBehaviour() {
@@ -102,7 +258,7 @@ function setupKioskBehaviour() {
         event.preventDefault();
     });
 
-    // Keyboard shortcuts for whoever sets the kiosk up: M = mute, F = fullscreen
+    // Keyboard shortcuts for whoever sets the kiosk up: M = mute, F = fullscreen, N = next song
     document.addEventListener('keydown', function (event) {
         const key = event.key.toLowerCase();
 
@@ -110,6 +266,9 @@ function setupKioskBehaviour() {
             toggleMute();
         } else if (key === 'f') {
             toggleFullscreen();
+        } else if (key === 'n') {
+            music.playNextSong();
+            music.start();
         }
     });
 

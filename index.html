@@ -154,10 +154,25 @@
         <!-- Snow in front of the snowman -->
         <canvas class="snow snow-front" id="snowFront"></canvas>
 
-        <!-- Sound toggle -->
-        <button class="sound-toggle" id="soundToggle" type="button" aria-label="Toggle sound">
-            <span class="sound-icon" id="soundIcon">&#128264;</span>
-        </button>
+        <!-- Now playing label (shows for a few seconds when a song starts) -->
+        <div class="now-playing" id="nowPlaying" aria-live="polite"></div>
+
+        <!-- Song list (opened with the music button) -->
+        <div class="playlist" id="playlist" hidden>
+            <div class="playlist-header">
+                <span class="playlist-title">Christmas Songs</span>
+                <button class="play-mode-button" id="playModeToggle" type="button"></button>
+            </div>
+            <ul class="playlist-songs" id="playlistSongs"></ul>
+        </div>
+
+        <!-- Music list and sound toggle -->
+        <div class="controls">
+            <button class="control-button" id="playlistToggle" type="button" aria-label="Show song list">&#127925;</button>
+            <button class="control-button" id="soundToggle" type="button" aria-label="Toggle sound">
+                <span class="sound-icon" id="soundIcon">&#128264;</span>
+            </button>
+        </div>
 
         <!-- Shown only when the browser blocks autoplay -->
         <div class="start-overlay" id="startOverlay" hidden>
@@ -169,6 +184,7 @@
     </main>
 
     <script src="js/snow.js"></script>
+    <script src="js/songs.js"></script>
     <script src="js/music.js"></script>
     <script src="js/app.js"></script>
 </body>

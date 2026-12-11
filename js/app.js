@@ -20,10 +20,12 @@ const SOUND_OFF_ICON = '🔇';  // muted speaker
 
 const music = new ChristmasMusic();
 let wakeLock = null;
+let santaFlyover = null;
 
 document.addEventListener('DOMContentLoaded', function () {
     createStars(document.getElementById('stars'));
     startSnow(document.getElementById('snowBack'), document.getElementById('snowFront'));
+    setupSanta();
 
     setupPlaylist();
     setupSound();
@@ -47,6 +49,15 @@ function createStars(container) {
 
         container.appendChild(star);
     }
+}
+
+function setupSanta() {
+    santaFlyover = new SantaFlyover(document.getElementById('santa'), document.getElementById('santaTrail'));
+
+    santaFlyover.onFlightStart = function () {
+        music.playSantaFlyby();
+    };
+    santaFlyover.start();
 }
 
 /* ---------- Sound ---------- */
@@ -258,7 +269,7 @@ function setupKioskBehaviour() {
         event.preventDefault();
     });
 
-    // Keyboard shortcuts for whoever sets the kiosk up: M = mute, F = fullscreen, N = next song
+    // Keyboard shortcuts for whoever sets the kiosk up: M = mute, F = fullscreen, N = next song, S = send Santa now
     document.addEventListener('keydown', function (event) {
         const key = event.key.toLowerCase();
 
@@ -269,6 +280,8 @@ function setupKioskBehaviour() {
         } else if (key === 'n') {
             music.playNextSong();
             music.start();
+        } else if (key === 's') {
+            santaFlyover.flyNow();
         }
     });
 

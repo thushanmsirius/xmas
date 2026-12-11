@@ -9,8 +9,23 @@
              belongs to that pickup (set "pickup" to its length in beats).
    - form:   the order the sections are played in. This is what makes
              each song the full version (every verse and chorus).
-   - lead:   "bell" or "flute".
+   - lead:   "bell", "flute" or "violin".
+   - counter (optional, per section): a second line played on bells
+             under the lead. Must be the same length as the melody.
+   - drums   (optional, per section): true adds a driving beat.
    ========================================================== */
+
+/** Repeats a bar of notes, e.g. the four-note figure in Carol of the Bells. */
+function repeatBars(barText, times) {
+    const bars = [];
+    for (let count = 0; count < times; count++) {
+        bars.push(barText);
+    }
+    return bars.join(' | ');
+}
+
+// The famous repeating four-note bell figure (one 3/4 bar)
+const CAROL_BELL_FIGURE = 'Bb4:1 A4:0.5 Bb4:0.5 G4:1';
 
 const SONGS = [
     {
@@ -130,5 +145,59 @@ const SONGS = [
             }
         },
         form: ['verse', 'verse', 'verse']
+    },
+    {
+        // Traditional melody (Mykola Leontovych, 1914). Original arrangement:
+        // bell figure throughout, violin lead, and a beat that drops in and builds.
+        title: 'Carol of the Bells',
+        beatsPerMinute: 168,
+        beatsPerBar: 3,
+        lead: 'violin',
+        sleighBells: false,
+        sections: {
+            // Bells alone, setting the mood
+            intro: {
+                pickup: 0,
+                drums: false,
+                melody: 'R:12',
+                counter: repeatBars(CAROL_BELL_FIGURE, 4),
+                chords: 'G G G G'
+            },
+            // Violin plays the figure, then answers a third higher; the beat drops in
+            call: {
+                pickup: 0,
+                drums: true,
+                melody: repeatBars('Bb5:1 A5:0.5 Bb5:0.5 G5:1', 4) + ' | ' + repeatBars('D6:1 C6:0.5 D6:0.5 Bb5:1', 4),
+                counter: repeatBars(CAROL_BELL_FIGURE, 8),
+                chords: 'G G G G | G G G G'
+            },
+            // The falling "one seems to hear" phrase, twice
+            theme: {
+                pickup: 0,
+                drums: true,
+                melody: 'G5:1 G5:0.5 G5:0.5 F5:0.5 Eb5:0.5 | D5:1 D5:0.5 D5:0.5 C5:0.5 Bb4:0.5 | C5:1 C5:0.5 C5:0.5 D5:0.5 C5:0.5 | G4:3 | ' +
+                        'G5:1 G5:0.5 G5:0.5 F5:0.5 Eb5:0.5 | D5:1 D5:0.5 D5:0.5 C5:0.5 Bb4:0.5 | C5:1 C5:0.5 C5:0.5 D5:0.5 C5:0.5 | G4:3',
+                counter: repeatBars(CAROL_BELL_FIGURE, 8),
+                chords: 'G Eb C G | G Eb C G'
+            },
+            // Climbing runs up to a big high note before the theme returns
+            climb: {
+                pickup: 0,
+                drums: true,
+                melody: 'G4:0.5 A4:0.5 Bb4:0.5 C5:0.5 D5:0.5 Eb5:0.5 | F5:0.5 G5:0.5 A5:0.5 Bb5:0.5 A5:1 | G5:3 | D5:3 | ' +
+                        'G4:0.5 A4:0.5 Bb4:0.5 C5:0.5 D5:0.5 Eb5:0.5 | F#5:0.5 G5:0.5 A5:0.5 Bb5:0.5 C6:1 | D6:3 | D6:3',
+                counter: repeatBars(CAROL_BELL_FIGURE, 8),
+                chords: 'G F Eb D | G D D D'
+            },
+            // Beat stops; long violin notes fall away over the bells
+            outro: {
+                pickup: 0,
+                drums: false,
+                melody: 'G5:3 | D5:3 | Bb4:3 | G4:3',
+                counter: repeatBars(CAROL_BELL_FIGURE, 4),
+                chords: 'G G G G'
+            }
+        },
+        form: ['intro', 'call', 'theme', 'call', 'climb', 'theme', 'theme', 'call', 'climb', 'theme', 'call', 'outro']
     }
 ];

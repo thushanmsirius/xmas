@@ -210,19 +210,28 @@ ChristmasMusic.prototype.playEvent = function (event, time) {
 
     if (event.kind === 'lead' && this.leadInstrument === 'flute') {
         this.playFlute(event.frequency, time, duration);
-    } else if (event.kind === 'lead') {
+    } else if (event.kind === 'lead' && this.leadInstrument === 'violin') {
+        this.playViolin(event.frequency, time, duration);
+    } else if (event.kind === 'lead' || event.kind === 'counter') {
         this.playBell(event.frequency, time, duration);
     } else if (event.kind === 'bass') {
         this.playBass(event.frequency, time, duration);
     } else if (event.kind === 'sleigh') {
         this.playSleighBell(time, event.volume);
+    } else if (event.kind === 'kick') {
+        this.playKick(time);
+    } else if (event.kind === 'snare') {
+        this.playSnare(time);
+    } else if (event.kind === 'hat') {
+        this.playHiHat(time, event.volume);
     }
 };
 
 /* ---------- Instruments ---------- */
 
-// A bell: a few sine waves with slightly "out of tune" overtones that fade out
-ChristmasMusic.prototype.playBell = function (frequency, time, duration) {
+// A bell: a few sine waves with slightly "out of tune" overtones that fade out.
+// "output" is optional: songs play into their own bus, sound effects pass the master volume.
+ChristmasMusic.prototype.playBell = function (frequency, time, duration, output) {
     const partials = [
         { ratio: 1,    volume: 0.22,  decay: 1.4 },
         { ratio: 2,    volume: 0.09,  decay: 0.8 },
@@ -245,7 +254,7 @@ ChristmasMusic.prototype.playBell = function (frequency, time, duration) {
         gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
         oscillator.connect(gain);
-        gain.connect(this.songBus);
+        gain.connect(output || this.songBus);
 
         oscillator.start(time);
         oscillator.stop(endTime + 0.05);
@@ -289,6 +298,123 @@ ChristmasMusic.prototype.playFlute = function (frequency, time, duration) {
     vibrato.stop(releaseEnd + 0.05);
 };
 
+// A violin: two slightly detuned sawtooth waves (a fuller, bowed sound), filtered,
+// with a short bow attack and vibrato that starts a moment after the note, like a real player
+ChristmasMusic.prototype.playViolin = function (frequency, time, duration) {
+    const filter = this.context.createBiquadFilter();
+    const gain = this.context.createGain();
+    const vibrato = this.context.createOscillator();
+    const vibratoDepth = this.context.createGain();
+    const noteEnd = time + duration * 0.92;
+    const releaseEnd = noteEnd + 0.18;
+    const detuneCents = [-5, 5];
+
+    vibrato.frequency.value = 5.5;
+    vibratoDepth.gain.setValueAtTime(0, time);
+    vibratoDepth.gain.linearRampToValueAtTime(frequency * 0.007, time + Math.min(0.25, duration * 0.6));
+    vibrato.connect(vibratoDepth);
+
+    filter.type = 'lowpass';
+    filter.frequency.value = Math.min(frequency * 6, 5000);
+    filter.Q.value = 1.5;
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.09, time + 0.04);
+    gain.gain.setValueAtTime(0.075, Math.max(noteEnd - 0.03, time + 0.05));
+    gain.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
+
+    for (let index = 0; index < detuneCents.length; index++) {
+        const oscillator = this.context.createOscillator();
+        oscillator.type = 'sawtooth';
+        oscillator.frequency.value = frequency;
+        oscillator.detune.value = detuneCents[index];
+        vibratoDepth.connect(oscillator.frequency);
+        oscillator.connect(filter);
+        oscillator.start(time);
+        oscillator.stop(releaseEnd + 0.05);
+    }
+
+    filter.connect(gain);
+    gain.connect(this.songBus);
+
+    vibrato.start(time);
+    vibrato.stop(releaseEnd + 0.05);
+};
+
+// Kick drum: a sine wave that drops quickly in pitch
+ChristmasMusic.prototype.playKick = function (time) {
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(150, time);
+    oscillator.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.7, time + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.35);
+
+    oscillator.connect(gain);
+    gain.connect(this.songBus);
+
+    oscillator.start(time);
+    oscillator.stop(time + 0.4);
+};
+
+// Snare drum: a burst of noise plus a short low "body" tone
+ChristmasMusic.prototype.playSnare = function (time) {
+    const noise = this.context.createBufferSource();
+    const noiseFilter = this.context.createBiquadFilter();
+    const noiseGain = this.context.createGain();
+    const body = this.context.createOscillator();
+    const bodyGain = this.context.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    noiseFilter.type = 'highpass';
+    noiseFilter.frequency.value = 1500;
+
+    noiseGain.gain.setValueAtTime(0.0001, time);
+    noiseGain.gain.exponentialRampToValueAtTime(0.28, time + 0.004);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.2);
+
+    body.type = 'triangle';
+    body.frequency.value = 190;
+    bodyGain.gain.setValueAtTime(0.0001, time);
+    bodyGain.gain.exponentialRampToValueAtTime(0.25, time + 0.004);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.1);
+
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(this.songBus);
+    body.connect(bodyGain);
+    bodyGain.connect(this.songBus);
+
+    noise.start(time, Math.random() * 0.5, 0.25);
+    body.start(time);
+    body.stop(time + 0.15);
+};
+
+// Hi-hat: a very short tick of high noise
+ChristmasMusic.prototype.playHiHat = function (time, volume) {
+    const noise = this.context.createBufferSource();
+    const filter = this.context.createBiquadFilter();
+    const gain = this.context.createGain();
+
+    noise.buffer = this.noiseBuffer;
+    filter.type = 'highpass';
+    filter.frequency.value = 7000;
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.songBus);
+
+    noise.start(time, Math.random() * 0.5, 0.08);
+};
+
 // A soft, round bass note
 ChristmasMusic.prototype.playBass = function (frequency, time, duration) {
     const oscillator = this.context.createOscillator();
@@ -315,7 +441,7 @@ ChristmasMusic.prototype.playBass = function (frequency, time, duration) {
 };
 
 // Sleigh bells: a short burst of high-pitched noise
-ChristmasMusic.prototype.playSleighBell = function (time, volume) {
+ChristmasMusic.prototype.playSleighBell = function (time, volume, output) {
     const source = this.context.createBufferSource();
     const filter = this.context.createBiquadFilter();
     const gain = this.context.createGain();
@@ -332,10 +458,37 @@ ChristmasMusic.prototype.playSleighBell = function (time, volume) {
 
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(this.songBus);
+    gain.connect(output || this.songBus);
 
     // Start at a random point in the noise so every hit sounds a little different
     source.start(time, Math.random() * 0.5, 0.2);
+};
+
+/* ---------- Sound effects ---------- */
+
+const FLYBY_BELL_SHAKES = 28;
+const FLYBY_SHAKE_SECONDS = 0.12;
+const FLYBY_CHIME_NOTES = ['G5', 'C6', 'E6', 'G6', 'C7', 'E7'];
+const FLYBY_CHIME_STEP_SECONDS = 0.08;
+
+/** Sleigh bells that swell and fade, plus a magic rising chime, for Santa's flyover. */
+ChristmasMusic.prototype.playSantaFlyby = function () {
+    if (!this.isRunning()) {
+        return;
+    }
+
+    const startTime = this.context.currentTime + 0.05;
+
+    for (let shake = 0; shake < FLYBY_BELL_SHAKES; shake++) {
+        // Quiet -> loud -> quiet, like the sleigh passing overhead
+        const swell = Math.sin(Math.PI * shake / FLYBY_BELL_SHAKES);
+        this.playSleighBell(startTime + shake * FLYBY_SHAKE_SECONDS, 0.02 + 0.12 * swell, this.masterGain);
+    }
+
+    for (let index = 0; index < FLYBY_CHIME_NOTES.length; index++) {
+        const noteTime = startTime + 0.4 + index * FLYBY_CHIME_STEP_SECONDS;
+        this.playBell(noteToFrequency(FLYBY_CHIME_NOTES[index]), noteTime, 0.5, this.masterGain);
+    }
 };
 
 /* ---------- Audio helpers ---------- */
@@ -377,18 +530,17 @@ function buildSongEvents(song) {
 
     for (let index = 0; index < song.form.length; index++) {
         const section = song.sections[song.form[index]];
-        const notes = parseMelody(section.melody);
-        let beat = sectionStartBeat;
+        const sectionBeats = addMelodyEvents(events, section.melody, sectionStartBeat, 'lead');
 
-        for (let noteIndex = 0; noteIndex < notes.length; noteIndex++) {
-            const note = notes[noteIndex];
-            if (note.frequency !== null) {
-                events.push({ beat: beat, kind: 'lead', frequency: note.frequency, beats: note.beats });
-            }
-            beat += note.beats;
+        // Optional second line played on bells under the lead (e.g. a repeating figure)
+        if (section.counter) {
+            addMelodyEvents(events, section.counter, sectionStartBeat, 'counter');
         }
 
-        const sectionBeats = beat - sectionStartBeat;
+        if (section.drums) {
+            addDrumEvents(events, song.beatsPerBar, sectionStartBeat, sectionBeats);
+        }
+
         addBassEvents(events, section, song.beatsPerBar, sectionStartBeat, sectionBeats);
         sectionStartBeat += sectionBeats;
     }
@@ -402,6 +554,47 @@ function buildSongEvents(song) {
     });
 
     return { events: events, totalBeats: sectionStartBeat };
+}
+
+/** Adds the notes of one melody line as events. Returns the line's length in beats. */
+function addMelodyEvents(events, melodyText, startBeat, kind) {
+    const notes = parseMelody(melodyText);
+    let beat = startBeat;
+
+    for (let index = 0; index < notes.length; index++) {
+        const note = notes[index];
+        if (note.frequency !== null) {
+            events.push({ beat: beat, kind: kind, frequency: note.frequency, beats: note.beats });
+        }
+        beat += note.beats;
+    }
+
+    return beat - startBeat;
+}
+
+/**
+ * A driving half-time beat that repeats every two bars:
+ * kick at the start (and a push before the middle), snare in the middle, hi-hats on every half beat.
+ */
+function addDrumEvents(events, beatsPerBar, sectionStartBeat, sectionBeats) {
+    const cycleBeats = beatsPerBar * 2;
+    const kickBeats = [0, beatsPerBar - 0.5, cycleBeats - 1];
+    const snareBeats = [beatsPerBar];
+
+    for (let offset = 0; offset < sectionBeats; offset += 0.5) {
+        const beatInCycle = offset % cycleBeats;
+        const beat = sectionStartBeat + offset;
+
+        if (kickBeats.indexOf(beatInCycle) !== -1) {
+            events.push({ beat: beat, kind: 'kick', beats: 0.5 });
+        }
+        if (snareBeats.indexOf(beatInCycle) !== -1) {
+            events.push({ beat: beat, kind: 'snare', beats: 0.5 });
+        }
+
+        const isOnBeat = offset % 1 === 0;
+        events.push({ beat: beat, kind: 'hat', volume: isOnBeat ? 0.07 : 0.035, beats: 0.5 });
+    }
 }
 
 /** Turns "E5:1 D5:0.5 | R:1" into [{ frequency, beats }, ...]. */

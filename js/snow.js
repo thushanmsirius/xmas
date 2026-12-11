@@ -24,13 +24,10 @@ function SnowLayer(canvas, options) {
 }
 
 SnowLayer.prototype.resize = function () {
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const size = fitCanvasToScreen(this.canvas, this.context);
 
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
-    this.canvas.width = Math.round(this.width * pixelRatio);
-    this.canvas.height = Math.round(this.height * pixelRatio);
-    this.context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    this.width = size.width;
+    this.height = size.height;
 
     const wantedCount = Math.round((this.width * this.height / PIXELS_PER_FLAKE) * this.density);
     this.adjustFlakeCount(wantedCount);
@@ -103,6 +100,22 @@ SnowLayer.prototype.update = function (secondsPassed, wind) {
 
 function randomBetween(min, max) {
     return min + Math.random() * (max - min);
+}
+
+/**
+ * Sizes a full-screen canvas for sharp drawing on high-DPI screens.
+ * Drawing code can then use normal CSS pixels. Shared by the snow and Santa's trail.
+ */
+function fitCanvasToScreen(canvas, context) {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    return { width: width, height: height };
 }
 
 /**

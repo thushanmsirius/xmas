@@ -94,6 +94,84 @@ body.hide-cursor * {
 .snow-back  { z-index: 2; }
 .snow-front { z-index: 6; }
 
+/* ---------- Santa flyover ---------- */
+
+.santa-trail {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.santa {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: clamp(220px, 44vmin, 560px);
+    visibility: hidden;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.santa.is-flying {
+    visibility: visible;
+}
+
+.santa-bob {
+    animation: santa-bob 1.2s ease-in-out infinite;
+}
+
+.santa-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    /* Warm magical glow around the whole sleigh */
+    filter: drop-shadow(0 0 6px rgba(255, 213, 74, .6)) drop-shadow(0 0 18px rgba(255, 190, 90, .35));
+}
+
+.santa-arm {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: santa-wave .8s ease-in-out infinite;
+}
+
+.reindeer {
+    animation: reindeer-bob .5s ease-in-out infinite;
+}
+
+.reindeer-legs-front,
+.reindeer-legs-back {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+}
+
+.reindeer-legs-front { animation: gallop .5s ease-in-out infinite; }
+.reindeer-legs-back  { animation: gallop .5s ease-in-out infinite reverse; }
+
+@keyframes santa-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+}
+
+@keyframes santa-wave {
+    0%, 100% { transform: rotate(-15deg); }
+    50%      { transform: rotate(20deg); }
+}
+
+@keyframes reindeer-bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+@keyframes gallop {
+    0%, 100% { transform: rotate(-28deg); }
+    50%      { transform: rotate(24deg); }
+}
+
 /* ---------- Greeting ---------- */
 
 .greeting {
@@ -520,5 +598,48 @@ body.hide-cursor * {
 @media (min-aspect-ratio: 21/9) {
     .snowman-wrap {
         height: 62dvh;
+    }
+}
+
+/* ---------- Company logo ---------- */
+
+.brand-logo {
+    --logo-height: clamp(56px, 13dvh, 200px);
+
+    position: absolute;
+    top: 3dvh;
+    left: 2.5vw;
+    /* Above the front snow so the logo always stays readable */
+    z-index: 7;
+    height: var(--logo-height);
+    width: auto;
+    /* Transparent cut-out of the logo (500 x 372), so it sits straight on the sky */
+    aspect-ratio: 500 / 372;
+    pointer-events: none;
+    animation: logo-glow 3s ease-in-out infinite;
+}
+
+/* A soft cool glow that follows the logo's shape, breathing with the greeting glow */
+@keyframes logo-glow {
+    0%, 100% { filter: drop-shadow(0 0 .6vmin rgba(120, 200, 255, .25)) drop-shadow(0 .4vmin 1vmin rgba(0, 0, 0, .35)); }
+    50%      { filter: drop-shadow(0 0 1.6vmin rgba(120, 200, 255, .55)) drop-shadow(0 .4vmin 1vmin rgba(0, 0, 0, .35)); }
+}
+
+/*
+   Squarer landscape screens and all portrait screens: the corner would overlap
+   "Merry Christmas", so the logo moves to the top centre and the greeting sits below it.
+   (Kept at the end of the file so it wins over the portrait rules above.)
+*/
+@media (max-aspect-ratio: 8/5) {
+    .brand-logo {
+        --logo-height: clamp(48px, 9dvh, 150px);
+
+        top: 2.5dvh;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .greeting {
+        top: calc(2.5dvh + clamp(48px, 9dvh, 150px) + 1.5dvh);
     }
 }
